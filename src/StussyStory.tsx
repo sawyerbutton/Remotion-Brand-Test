@@ -16,6 +16,7 @@ import {
 import {slide} from '@remotion/transitions/slide';
 import {fade} from '@remotion/transitions/fade';
 import {wipe} from '@remotion/transitions/wipe';
+import {LightLeak} from '@remotion/light-leaks';
 import {Scene1Origin} from './scenes/Scene1-Origin';
 import {Scene2Turning} from './scenes/Scene2-Turning';
 import {Scene3Tribe} from './scenes/Scene3-Tribe';
@@ -110,7 +111,7 @@ export const StussyStory: React.FC = () => {
           <Scene2Turning />
         </TransitionSeries.Sequence>
 
-        {/* Transition 2: Fade */}
+        {/* Transition 2: Fade + Light Leak */}
         <TransitionSeries.Transition
           presentation={fade()}
           timing={linearTiming({durationInFrames: 30})}

@@ -12,11 +12,13 @@ import {
 } from 'remotion';
 import {evolvePath} from '@remotion/paths';
 import {noise2D} from '@remotion/noise';
+import {LightLeak} from '@remotion/light-leaks';
 import {COLORS, FONTS} from '../styles/theme';
 import {FilmGrain} from '../components/FilmGrain';
 import {StreetTitle} from '../components/StreetTitle';
 import {NarrativeText} from '../components/NarrativeText';
 import {AudioWaveform} from '../components/AudioWaveform';
+import {FloatingParticles} from '../components/FloatingParticles';
 
 const IXID =
   'ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D';
@@ -258,6 +260,23 @@ export const Scene3Tribe: React.FC = () => {
             highlightWords={['部落', '东京', '伦敦', '纽约']}
           />
         </div>
+      </Sequence>
+
+      {/* Floating particles — global tribe atmosphere */}
+      <FloatingParticles
+        count={35}
+        color={COLORS.accent}
+        maxSize={3}
+        opacity={0.15}
+        speed={0.7}
+        direction="random"
+      />
+
+      {/* Light leak at photo collage entrance */}
+      <Sequence from={95} durationInFrames={40}>
+        <AbsoluteFill style={{opacity: 0.35}}>
+          <LightLeak seed={5} hueShift={30} durationInFrames={40} />
+        </AbsoluteFill>
       </Sequence>
 
       {/* Audio waveform at bottom */}

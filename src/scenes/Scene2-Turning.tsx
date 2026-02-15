@@ -12,6 +12,7 @@ import {COLORS, FONTS} from '../styles/theme';
 import {FilmGrain} from '../components/FilmGrain';
 import {YearStamp} from '../components/YearStamp';
 import {NarrativeText} from '../components/NarrativeText';
+import {FloatingParticles} from '../components/FloatingParticles';
 
 // Verified working Unsplash URLs
 const SURFBOARD_IMAGE =
@@ -242,6 +243,16 @@ export const Scene2Turning: React.FC = () => {
           FROM SURFBOARDS TO STREETWEAR
         </div>
       </Sequence>
+
+      {/* Atmospheric floating particles */}
+      <FloatingParticles
+        count={30}
+        color={COLORS.secondary}
+        maxSize={3}
+        opacity={0.2}
+        speed={0.8}
+        direction="up"
+      />
 
       <FilmGrain />
     </AbsoluteFill>

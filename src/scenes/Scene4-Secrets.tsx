@@ -6,11 +6,14 @@ import {
   interpolate,
   spring,
   Sequence,
+  Easing,
 } from 'remotion';
+import {noise2D} from '@remotion/noise';
 import {COLORS, FONTS} from '../styles/theme';
 import {FilmGrain} from '../components/FilmGrain';
 import {GlitchText} from '../components/GlitchText';
 import {NarrativeText} from '../components/NarrativeText';
+import {FloatingParticles} from '../components/FloatingParticles';
 
 export const Scene4Secrets: React.FC = () => {
   const frame = useCurrentFrame();
@@ -43,6 +46,28 @@ export const Scene4Secrets: React.FC = () => {
     <AbsoluteFill
       style={{backgroundColor: COLORS.black, opacity: fadeIn * fadeOut}}
     >
+      {/* Noise-driven organic background grid */}
+      <AbsoluteFill style={{opacity: 0.06}}>
+        <svg width="1920" height="1080" viewBox="0 0 1920 1080">
+          {Array.from({length: 120}).map((_, i) => {
+            const gx = (i % 15) * 130 + 30;
+            const gy = Math.floor(i / 15) * 130 + 30;
+            const nx = noise2D(`g-${i}`, frame * 0.02, i * 0.5) * 12;
+            const ny = noise2D(`g-${i}`, i * 0.5, frame * 0.02) * 12;
+            const size = 1 + (noise2D(`gs-${i}`, frame * 0.01, i) + 1) * 1.5;
+            return (
+              <circle
+                key={i}
+                cx={gx + nx}
+                cy={gy + ny}
+                r={size}
+                fill={i % 3 === 0 ? COLORS.accent : COLORS.muted}
+              />
+            );
+          })}
+        </svg>
+      </AbsoluteFill>
+
       {/* Top half: Double S vs Double C */}
       <div
         style={{
@@ -54,7 +79,7 @@ export const Scene4Secrets: React.FC = () => {
           display: 'flex',
         }}
       >
-        {/* Left: Chanel CC reference */}
+        {/* Left: Chanel CC — interlocking circles */}
         <div
           style={{
             width: '50%',
@@ -67,16 +92,22 @@ export const Scene4Secrets: React.FC = () => {
             transform: `scale(${interpolate(chanelProgress, [0, 1], [0.8, 1])})`,
           }}
         >
-          <div
-            style={{
-              fontSize: 120,
-              fontFamily: FONTS.english,
-              fontWeight: 300,
-              color: COLORS.muted,
-              letterSpacing: '-0.05em',
-            }}
-          >
-            CC
+          <div style={{position: 'relative', width: 180, height: 140}}>
+            {/* Interlocking C rings */}
+            <svg width="180" height="140" viewBox="0 0 180 140">
+              <circle
+                cx="70" cy="70" r="45"
+                fill="none" stroke={COLORS.muted} strokeWidth="2.5"
+                strokeDasharray={`${interpolate(chanelProgress, [0, 1], [0, 283])}`}
+                transform={`rotate(${interpolate(chanelProgress, [0, 1], [-90, 0])}, 70, 70)`}
+              />
+              <circle
+                cx="110" cy="70" r="45"
+                fill="none" stroke={COLORS.muted} strokeWidth="2.5"
+                strokeDasharray={`${interpolate(chanelProgress, [0, 1], [0, 283])}`}
+                transform={`rotate(${interpolate(chanelProgress, [0, 1], [90, 0])}, 110, 70)`}
+              />
+            </svg>
           </div>
           <div
             style={{
@@ -84,7 +115,7 @@ export const Scene4Secrets: React.FC = () => {
               fontSize: 16,
               color: COLORS.muted,
               letterSpacing: '0.3em',
-              marginTop: 20,
+              marginTop: 10,
             }}
           >
             CHANEL
@@ -116,7 +147,7 @@ export const Scene4Secrets: React.FC = () => {
           </Sequence>
         </div>
 
-        {/* Right: Stüssy SS */}
+        {/* Right: Stüssy SS — interlocking S-curves */}
         <div
           style={{
             width: '50%',
@@ -129,16 +160,25 @@ export const Scene4Secrets: React.FC = () => {
             transform: `scale(${interpolate(stussyProgress, [0, 1], [0.8, 1])})`,
           }}
         >
-          <div
-            style={{
-              fontSize: 120,
-              fontFamily: FONTS.english,
-              fontWeight: 900,
-              color: COLORS.white,
-              letterSpacing: '-0.05em',
-            }}
-          >
-            SS
+          <div style={{position: 'relative', width: 180, height: 140}}>
+            {/* Interlocking S curves */}
+            <svg width="180" height="140" viewBox="0 0 180 140">
+              {/* First S */}
+              <path
+                d="M 55,20 C 80,20 90,35 80,50 C 70,65 50,65 50,80 C 50,95 65,110 85,105"
+                fill="none" stroke={COLORS.white} strokeWidth="3"
+                strokeLinecap="round"
+                strokeDasharray={`${interpolate(stussyProgress, [0, 1], [0, 200])}`}
+              />
+              {/* Second S (mirrored, overlapping) */}
+              <path
+                d="M 95,35 C 120,35 130,50 120,65 C 110,80 90,80 90,95 C 90,110 105,125 125,120"
+                fill="none" stroke={COLORS.accent} strokeWidth="3"
+                strokeLinecap="round"
+                strokeDasharray={`${interpolate(stussyProgress, [0, 1], [0, 200])}`}
+                opacity={0.8}
+              />
+            </svg>
           </div>
           <div
             style={{
@@ -146,7 +186,7 @@ export const Scene4Secrets: React.FC = () => {
               fontSize: 16,
               color: COLORS.white,
               letterSpacing: '0.3em',
-              marginTop: 20,
+              marginTop: 10,
             }}
           >
             STÜSSY
@@ -231,6 +271,16 @@ export const Scene4Secrets: React.FC = () => {
           />
         </div>
       </Sequence>
+
+      {/* Floating particles */}
+      <FloatingParticles
+        count={25}
+        color={COLORS.accent}
+        maxSize={3}
+        opacity={0.15}
+        speed={0.6}
+        direction="random"
+      />
 
       <FilmGrain />
     </AbsoluteFill>

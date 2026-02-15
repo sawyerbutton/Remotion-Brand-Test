@@ -9,11 +9,13 @@ import {
   staticFile,
 } from 'remotion';
 import {Trail} from '@remotion/motion-blur';
+import {LightLeak} from '@remotion/light-leaks';
 import {COLORS, FONTS} from '../styles/theme';
 import {FilmGrain} from '../components/FilmGrain';
 import {YearStamp} from '../components/YearStamp';
 import {NarrativeText} from '../components/NarrativeText';
 import {BassReactiveGlow} from '../components/AudioWaveform';
+import {FloatingParticles} from '../components/FloatingParticles';
 
 // Peaceful beach sunset — verified working Unsplash URL
 const EXIT_IMAGE =
@@ -177,6 +179,23 @@ export const Scene5Exit: React.FC = () => {
 
       {/* Bass-reactive ambient glow */}
       <BassReactiveGlow audioSrc={staticFile('bgm.mp3')} color={COLORS.accent} />
+
+      {/* Subtle floating particles — contemplative atmosphere */}
+      <FloatingParticles
+        count={20}
+        color={COLORS.white}
+        maxSize={2}
+        opacity={0.12}
+        speed={0.4}
+        direction="up"
+      />
+
+      {/* Light leak at scene opening — warm cinematic feel */}
+      <Sequence from={0} durationInFrames={50}>
+        <AbsoluteFill style={{opacity: 0.4}}>
+          <LightLeak seed={7} hueShift={20} durationInFrames={50} />
+        </AbsoluteFill>
+      </Sequence>
 
       <FilmGrain intensity={0.08} />
     </AbsoluteFill>
