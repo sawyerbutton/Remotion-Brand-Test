@@ -1,0 +1,41 @@
+{
+  "name": "remotion-brand-test",
+  "version": "1.0.0",
+  "description": "Remotion 制作艺术宣传片的尝试",
+  "main": "index.js",
+  "scripts": {
+    "start": "npx remotion studio",
+    "build": "npx remotion render StussyStory out/stussy-story.mp4",
+    "preview": "npx remotion studio",
+    "generate:vo": "npx ts-node scripts/generate-voiceover.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sawyerbutton/Remotion-Brand-Test.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/sawyerbutton/Remotion-Brand-Test/issues"
+  },
+  "homepage": "https://github.com/sawyerbutton/Remotion-Brand-Test#readme",
+  "dependencies": {
+    "@remotion/bundler": "4.0.422",
+    "@remotion/cli": "4.0.422",
+    "@remotion/google-fonts": "4.0.422",
+    "@remotion/transitions": "4.0.422",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "remotion": "4.0.422",
+    "typescript": "5.9.3",
+    "zod": "3.22.3"
+  },
+  "devDependencies": {
+    "@types/node": "^25.2.3",
+    "ts-node": "^10.9.2"
+  }
+}
