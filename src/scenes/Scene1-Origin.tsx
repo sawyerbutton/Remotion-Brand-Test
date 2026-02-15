@@ -181,7 +181,7 @@ export const Scene1Origin: React.FC = () => {
       {/* Audio waveform visualization at bottom */}
       <AudioWaveform
         audioSrc={staticFile('bgm.mp3')}
-        bars={48}
+        bars={64}
         color={COLORS.accent}
         maxHeight={60}
         opacity={0.25}

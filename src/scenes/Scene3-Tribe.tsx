@@ -263,7 +263,7 @@ export const Scene3Tribe: React.FC = () => {
       {/* Audio waveform at bottom */}
       <AudioWaveform
         audioSrc={staticFile('bgm.mp3')}
-        bars={48}
+        bars={64}
         color={COLORS.secondary}
         maxHeight={50}
         opacity={0.2}
