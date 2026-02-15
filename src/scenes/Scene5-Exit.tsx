@@ -6,11 +6,14 @@ import {
   interpolate,
   Sequence,
   Img,
+  staticFile,
 } from 'remotion';
+import {Trail} from '@remotion/motion-blur';
 import {COLORS, FONTS} from '../styles/theme';
 import {FilmGrain} from '../components/FilmGrain';
 import {YearStamp} from '../components/YearStamp';
 import {NarrativeText} from '../components/NarrativeText';
+import {BassReactiveGlow} from '../components/AudioWaveform';
 
 // Peaceful beach sunset — verified working Unsplash URL
 const EXIT_IMAGE =
@@ -81,45 +84,49 @@ export const Scene5Exit: React.FC = () => {
         </div>
       </Sequence>
 
-      {/* Core message - big centered text */}
+      {/* Core message - big centered text with motion blur trail */}
       <Sequence from={60}>
-        <div
-          style={{
-            position: 'absolute',
-            top: '50%',
-            left: '50%',
-            transform: 'translate(-50%, -50%)',
-            textAlign: 'center',
-            width: '80%',
-          }}
-        >
-          <div
-            style={{
-              fontFamily: FONTS.title,
-              fontSize: 56,
-              fontWeight: 900,
-              color: COLORS.white,
-              lineHeight: 1.8,
-              opacity: interpolate(frame - 60, [0, 30], [0, 1], {
-                extrapolateLeft: 'clamp',
-                extrapolateRight: 'clamp',
-              }),
-              transform: `translateY(${interpolate(
-                frame - 60,
-                [0, 30],
-                [30, 0],
-                {
-                  extrapolateLeft: 'clamp',
-                  extrapolateRight: 'clamp',
-                },
-              )}px)`,
-            }}
-          >
-            在最巅峰的时候
-            <br />
-            <span style={{color: COLORS.accent}}>选择走开</span>
-          </div>
-        </div>
+        <Trail layers={3} lagInFrames={0.12} trailOpacity={0.4}>
+          <AbsoluteFill>
+            <div
+              style={{
+                position: 'absolute',
+                top: '50%',
+                left: '50%',
+                transform: 'translate(-50%, -50%)',
+                textAlign: 'center',
+                width: '80%',
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: FONTS.title,
+                  fontSize: 56,
+                  fontWeight: 900,
+                  color: COLORS.white,
+                  lineHeight: 1.8,
+                  opacity: interpolate(frame - 60, [0, 30], [0, 1], {
+                    extrapolateLeft: 'clamp',
+                    extrapolateRight: 'clamp',
+                  }),
+                  transform: `translateY(${interpolate(
+                    frame - 60,
+                    [0, 30],
+                    [30, 0],
+                    {
+                      extrapolateLeft: 'clamp',
+                      extrapolateRight: 'clamp',
+                    },
+                  )}px)`,
+                }}
+              >
+                在最巅峰的时候
+                <br />
+                <span style={{color: COLORS.accent}}>选择走开</span>
+              </div>
+            </div>
+          </AbsoluteFill>
+        </Trail>
       </Sequence>
 
       {/* Sub text */}
@@ -167,6 +174,9 @@ export const Scene5Exit: React.FC = () => {
           "I JUST WANT TO SURF AND SHAPE BOARDS"
         </div>
       </Sequence>
+
+      {/* Bass-reactive ambient glow */}
+      <BassReactiveGlow audioSrc={staticFile('bgm.mp3')} color={COLORS.accent} />
 
       <FilmGrain intensity={0.08} />
     </AbsoluteFill>

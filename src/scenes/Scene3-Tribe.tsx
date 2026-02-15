@@ -7,11 +7,16 @@ import {
   spring,
   Sequence,
   Img,
+  Easing,
+  staticFile,
 } from 'remotion';
+import {evolvePath} from '@remotion/paths';
+import {noise2D} from '@remotion/noise';
 import {COLORS, FONTS} from '../styles/theme';
 import {FilmGrain} from '../components/FilmGrain';
 import {StreetTitle} from '../components/StreetTitle';
 import {NarrativeText} from '../components/NarrativeText';
+import {AudioWaveform} from '../components/AudioWaveform';
 
 const IXID =
   'ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D';
@@ -66,22 +71,51 @@ export const Scene3Tribe: React.FC = () => {
     <AbsoluteFill
       style={{backgroundColor: COLORS.black, opacity: fadeIn * fadeOut}}
     >
-      {/* World map dots background */}
+      {/* World map dots background — noise-driven floating */}
       <AbsoluteFill style={{opacity: 0.15}}>
         <svg width="1920" height="1080" viewBox="0 0 1920 1080">
-          {Array.from({length: 80}).map((_, i) => (
-            <circle
-              key={i}
-              cx={60 + (i % 16) * 120}
-              cy={100 + Math.floor(i / 16) * 180}
-              r={1.5}
-              fill={COLORS.muted}
-            />
-          ))}
-          {/* Connection lines between cities */}
-          <line x1="230" y1="410" x2="580" y2="300" stroke={COLORS.accent} strokeWidth="0.5" opacity="0.3" />
-          <line x1="580" y1="300" x2="1440" y2="380" stroke={COLORS.accent} strokeWidth="0.5" opacity="0.3" />
-          <line x1="1440" y1="380" x2="1570" y2="780" stroke={COLORS.accent} strokeWidth="0.5" opacity="0.3" />
+          {Array.from({length: 80}).map((_, i) => {
+            const baseX = 60 + (i % 16) * 120;
+            const baseY = 100 + Math.floor(i / 16) * 180;
+            const offsetX = noise2D(`dot-x-${i}`, frame * 0.02, i) * 8;
+            const offsetY = noise2D(`dot-y-${i}`, i, frame * 0.02) * 8;
+            return (
+              <circle
+                key={i}
+                cx={baseX + offsetX}
+                cy={baseY + offsetY}
+                r={1.5}
+                fill={COLORS.muted}
+              />
+            );
+          })}
+          {/* Animated connection lines using evolvePath */}
+          {[
+            {d: 'M 230,410 C 350,350 480,320 580,300', delay: 30},
+            {d: 'M 580,300 C 800,280 1200,320 1440,380', delay: 60},
+            {d: 'M 1440,380 C 1500,500 1550,650 1570,780', delay: 90},
+          ].map((line, i) => {
+            const lineProgress = interpolate(
+              frame,
+              [line.delay, line.delay + 40],
+              [0, 1],
+              {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.quad)},
+            );
+            const evolved = evolvePath(lineProgress, line.d);
+            return (
+              <path
+                key={i}
+                d={line.d}
+                fill="none"
+                stroke={COLORS.accent}
+                strokeWidth="1"
+                opacity="0.4"
+                strokeDasharray={evolved.strokeDasharray}
+                strokeDashoffset={evolved.strokeDashoffset}
+                strokeLinecap="round"
+              />
+            );
+          })}
         </svg>
       </AbsoluteFill>
 
@@ -225,6 +259,16 @@ export const Scene3Tribe: React.FC = () => {
           />
         </div>
       </Sequence>
+
+      {/* Audio waveform at bottom */}
+      <AudioWaveform
+        audioSrc={staticFile('bgm.mp3')}
+        bars={48}
+        color={COLORS.secondary}
+        maxHeight={50}
+        opacity={0.2}
+        position="bottom"
+      />
 
       <FilmGrain />
     </AbsoluteFill>

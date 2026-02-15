@@ -6,9 +6,12 @@ import {
   interpolate,
   spring,
   Sequence,
+  staticFile,
 } from 'remotion';
+import {Trail} from '@remotion/motion-blur';
 import {COLORS, FONTS} from '../styles/theme';
 import {FilmGrain} from '../components/FilmGrain';
+import {AudioWaveform} from '../components/AudioWaveform';
 
 export const Scene6Legacy: React.FC = () => {
   const frame = useCurrentFrame();
@@ -128,52 +131,66 @@ export const Scene6Legacy: React.FC = () => {
         })}
       </div>
 
-      {/* Stüssy Logo at the end */}
+      {/* Stüssy Logo at the end — with motion blur trail */}
       <Sequence from={230}>
-        <div
-          style={{
-            position: 'absolute',
-            bottom: 150,
-            left: '50%',
-            transform: `translateX(-50%) scale(${interpolate(logoProgress, [0, 1], [0.6, 1])})`,
-            opacity: logoProgress,
-          }}
-        >
-          <div
-            style={{
-              fontFamily: FONTS.english,
-              fontSize: 48,
-              fontWeight: 900,
-              color: COLORS.white,
-              letterSpacing: '0.15em',
-            }}
-          >
-            STÜSSY
-          </div>
-          <div
-            style={{
-              width: '100%',
-              height: 2,
-              backgroundColor: COLORS.accent,
-              marginTop: 10,
-              transform: `scaleX(${logoProgress})`,
-              transformOrigin: 'center',
-            }}
-          />
-          <div
-            style={{
-              fontFamily: FONTS.body,
-              fontSize: 18,
-              color: COLORS.muted,
-              textAlign: 'center',
-              marginTop: 15,
-              letterSpacing: '0.2em',
-            }}
-          >
-            SINCE 1980
-          </div>
-        </div>
+        <Trail layers={4} lagInFrames={0.15} trailOpacity={0.5}>
+          <AbsoluteFill>
+            <div
+              style={{
+                position: 'absolute',
+                bottom: 150,
+                left: '50%',
+                transform: `translateX(-50%) scale(${interpolate(logoProgress, [0, 1], [0.6, 1])})`,
+                opacity: logoProgress,
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: FONTS.english,
+                  fontSize: 48,
+                  fontWeight: 900,
+                  color: COLORS.white,
+                  letterSpacing: '0.15em',
+                }}
+              >
+                STÜSSY
+              </div>
+              <div
+                style={{
+                  width: '100%',
+                  height: 2,
+                  backgroundColor: COLORS.accent,
+                  marginTop: 10,
+                  transform: `scaleX(${logoProgress})`,
+                  transformOrigin: 'center',
+                }}
+              />
+              <div
+                style={{
+                  fontFamily: FONTS.body,
+                  fontSize: 18,
+                  color: COLORS.muted,
+                  textAlign: 'center',
+                  marginTop: 15,
+                  letterSpacing: '0.2em',
+                }}
+              >
+                SINCE 1980
+              </div>
+            </div>
+          </AbsoluteFill>
+        </Trail>
       </Sequence>
+
+      {/* Audio waveform — symmetrical at bottom */}
+      <AudioWaveform
+        audioSrc={staticFile('bgm.mp3')}
+        bars={32}
+        color={COLORS.accent}
+        maxHeight={40}
+        opacity={0.2}
+        position="bottom"
+      />
 
       <FilmGrain intensity={grainIntensity} />
     </AbsoluteFill>

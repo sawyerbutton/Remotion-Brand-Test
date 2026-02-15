@@ -1,18 +1,23 @@
 import React from 'react';
-import {AbsoluteFill, useCurrentFrame, interpolate} from 'remotion';
+import {AbsoluteFill, useCurrentFrame} from 'remotion';
+import {noise2D} from '@remotion/noise';
 
 export const FilmGrain: React.FC<{intensity?: number}> = ({intensity = 0.06}) => {
   const frame = useCurrentFrame();
 
-  const translateX = interpolate(frame % 60, [0, 59], [-10, 10]);
-  const translateY = interpolate((frame + 17) % 45, [0, 44], [-10, 10]);
+  // Organic noise-driven movement instead of linear interpolate
+  const translateX = noise2D('grain-x', frame * 0.08, 0) * 15;
+  const translateY = noise2D('grain-y', 0, frame * 0.08) * 15;
+
+  // Flicker effect — subtle random opacity variation
+  const flicker = 1 + noise2D('flicker', frame * 0.15, 0) * 0.3;
 
   return (
     <AbsoluteFill
       style={{
         pointerEvents: 'none',
         mixBlendMode: 'overlay',
-        opacity: intensity,
+        opacity: intensity * flicker,
       }}
     >
       <div

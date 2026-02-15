@@ -7,11 +7,14 @@ import {
   spring,
   Sequence,
   Img,
+  staticFile,
 } from 'remotion';
 import {COLORS, FONTS} from '../styles/theme';
 import {FilmGrain} from '../components/FilmGrain';
 import {YearStamp} from '../components/YearStamp';
 import {NarrativeText} from '../components/NarrativeText';
+import {SignatureReveal} from '../components/SignatureReveal';
+import {AudioWaveform, BassReactiveGlow} from '../components/AudioWaveform';
 
 // California surfing — verified working Unsplash URL
 const SURF_IMAGE =
@@ -26,13 +29,7 @@ export const Scene1Origin: React.FC = () => {
     extrapolateRight: 'clamp',
   });
 
-  // Stüssy signature stroke animation
-  const signatureProgress = spring({
-    frame: frame - 60,
-    fps,
-    config: {damping: 30, stiffness: 40, mass: 1},
-  });
-  const dashOffset = interpolate(signatureProgress, [0, 1], [300, 0]);
+  // (Signature animation handled by SignatureReveal component)
 
   // Fade in whole scene
   const sceneOpacity = interpolate(frame, [0, 20], [0, 1], {
@@ -117,35 +114,24 @@ export const Scene1Origin: React.FC = () => {
         </div>
       </Sequence>
 
-      {/* Stüssy signature SVG */}
+      {/* Stüssy signature — evolvePath drawing animation */}
       <Sequence from={50}>
         <div
           style={{
             position: 'absolute',
-            top: 420,
+            top: 400,
             width: '100%',
             display: 'flex',
             justifyContent: 'center',
           }}
         >
-          <svg width="400" height="100" viewBox="0 0 400 100">
-            <text
-              x="200"
-              y="70"
-              textAnchor="middle"
-              fontFamily={FONTS.english}
-              fontSize="60"
-              fontWeight="900"
-              fill="none"
-              stroke={COLORS.white}
-              strokeWidth="1.5"
-              strokeDasharray="300"
-              strokeDashoffset={dashOffset}
-              style={{letterSpacing: '0.1em'}}
-            >
-              Stüssy
-            </text>
-          </svg>
+          <SignatureReveal
+            startFrame={0}
+            drawDuration={90}
+            color={COLORS.white}
+            strokeWidth={2.5}
+            scale={1.8}
+          />
         </div>
       </Sequence>
 
@@ -187,6 +173,19 @@ export const Scene1Origin: React.FC = () => {
           height: 2,
           backgroundColor: COLORS.accent,
         }}
+      />
+
+      {/* Audio-reactive bass glow */}
+      <BassReactiveGlow audioSrc={staticFile('bgm.mp3')} />
+
+      {/* Audio waveform visualization at bottom */}
+      <AudioWaveform
+        audioSrc={staticFile('bgm.mp3')}
+        bars={48}
+        color={COLORS.accent}
+        maxHeight={60}
+        opacity={0.25}
+        position="bottom"
       />
 
       <FilmGrain />
