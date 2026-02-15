@@ -1,14 +1,111 @@
 # Remotion-Brand-Test
-Remotion 制作艺术宣传片的尝试
 
-## 方案
+Remotion 制作 Stüssy 品牌故事艺术宣传片。
 
-使用 Remotion-skill 尝试去制作这样的一款故事的视频，我们可能也需要使用真实的照片，也需要具有街头的风格，需要一些有趣的转场。
+## 快速开始
 
+```bash
+# 安装依赖
+npm install
+
+# 启动预览
+npm start
+# 或
+npx remotion studio
+
+# 导出视频
+npm run build
+# 输出到 out/stussy-story.mp4
+```
+
+## 项目结构
+
+```
+Remotion-Brand-Test/
+├── public/
+│   ├── bgm.mp3                      # 背景音乐
+│   ├── vo/                           # AI 生成的旁白音频（6 段）
+│   │   ├── scene1.mp3 ~ scene6.mp3
+│   └── textures/                     # 纹理资源
+├── scripts/
+│   └── generate-voiceover.ts         # MiniMax TTS 旁白生成脚本
+├── src/
+│   ├── Root.tsx                      # Composition 注册
+│   ├── StussyStory.tsx               # 主编排（TransitionSeries）
+│   ├── index.ts                      # 入口
+│   ├── styles/
+│   │   └── theme.ts                  # 色彩、字体、设计常量
+│   ├── scenes/                       # 6 个场景
+│   │   ├── Scene1-Origin.tsx         # 起点：1980 冲浪板签名
+│   │   ├── Scene2-Turning.tsx        # 转折：后备箱卖 T 恤
+│   │   ├── Scene3-Tribe.tsx          # 部落：IST 全球扩张
+│   │   ├── Scene4-Secrets.tsx        # 彩蛋：双S logo 与 Supreme
+│   │   ├── Scene5-Exit.tsx           # 退场：1996 巅峰离场
+│   │   └── Scene6-Legacy.tsx         # 意义：文化土壤里长出来的
+│   └── components/                   # 可复用视觉组件
+│       ├── SignatureReveal.tsx        # Stüssy 签名手写动画（Pacifico 字体）
+│       ├── AudioWaveform.tsx          # 音频频谱可视化 + Bass 光晕
+│       ├── ThreeParticleField.tsx     # 3D 粒子场（@remotion/three）
+│       ├── ParticleBurst.tsx          # Canvas 2D 粒子爆发
+│       ├── FloatingParticles.tsx      # Noise 驱动浮动粒子
+│       ├── FilmGrain.tsx             # 胶片颗粒效果（Noise 增强）
+│       ├── GlitchText.tsx            # 故障文字效果
+│       ├── NarrativeText.tsx         # 叙事文字逐行显现
+│       ├── PhotoFrame.tsx            # 照片展示框（Ken Burns）
+│       ├── StreetTitle.tsx           # 街头风格标题
+│       └── YearStamp.tsx             # 年份印章动画
+├── package.json
+└── tsconfig.json
+```
+
+## 技术栈
+
+| 技术 | 用途 |
+|------|------|
+| **Remotion 4.0.422** | React 视频框架 |
+| **@remotion/transitions** | 场景转场（slide / fade / wipe） |
+| **@remotion/motion-blur** | Trail 运动模糊 |
+| **@remotion/noise** | Perlin Noise 有机动画 |
+| **@remotion/paths** | evolvePath SVG 路径动画 |
+| **@remotion/media-utils** | 音频数据分析 & 可视化 |
+| **@remotion/light-leaks** | 胶片光泄漏叠加 |
+| **@remotion/three** | Three.js 3D 粒子场 |
+| **@remotion/google-fonts** | Noto Sans SC / Noto Serif SC / Oswald / Pacifico |
+| **React Three Fiber 9** | React 声明式 Three.js |
+| **MiniMax TTS API** | 中文旁白语音合成 |
+
+## 视频参数
+
+- **分辨率**：1920 x 1080
+- **帧率**：30fps
+- **总时长**：~78 秒（2360 帧）
+- **场景数**：6 个场景 + 5 个转场
+
+## 视觉风格
+
+- 深色背景 + 暖白文字，高对比度
+- 胶片颗粒 + Noise 驱动的有机质感
+- 照片使用 Ken Burns 缓慢推移 + duotone 滤镜
+- 文字略微倾斜（涂鸦/stencil 手写感）
+- 音频频谱跟随 BGM 脉动
+
+## 旁白生成
+
+旁白使用 MiniMax T2A API 生成，需要 `MINIMAX_API_KEY` 环境变量：
+
+```bash
+export MINIMAX_API_KEY=your_key_here
+npm run generate:vo
+```
+
+生成的音频保存到 `public/vo/` 目录。
+
+---
 
 ## 参考故事
 
----
+<details>
+<summary>展开查看完整故事参考</summary>
 
 Stüssy 的故事，本质上是一个冲浪手无意间创造了整个"街头服饰"概念的故事。
 
@@ -50,4 +147,4 @@ Stüssy 的意义不只是一个品牌的成功故事。它重要在于——在
 
 它证明了一件事：最有生命力的品牌，不是被设计出来的，而是从真实的文化土壤里长出来的。从 Laguna Beach 停车场后备箱里的T恤，到全球街头文化的教父级品牌——Stüssy 的故事就是这么一回事。
 
----
+</details>
