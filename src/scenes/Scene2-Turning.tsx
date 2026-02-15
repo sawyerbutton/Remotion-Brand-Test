@@ -140,46 +140,49 @@ export const Scene2Turning: React.FC = () => {
         }}
       />
 
-      {/* Center divider line */}
-      <div
-        style={{
-          position: 'absolute',
-          left: '50%',
-          top: '10%',
-          height:
-            interpolate(frame, [30, 70], [0, 80], {
-              extrapolateLeft: 'clamp',
-              extrapolateRight: 'clamp',
-            }) + '%',
-          width: 2,
-          backgroundColor: COLORS.accent,
-          transform: 'translateX(-50%)',
-        }}
-      />
-
-      {/* Arrow: surfboard → t-shirt */}
-      <Sequence from={40}>
+      {/* Left label: SURFBOARD */}
+      <Sequence from={25}>
         <div
           style={{
             position: 'absolute',
-            top: '45%',
-            left: '50%',
-            transform: 'translate(-50%, -50%)',
-            opacity: interpolate(frame - 40, [0, 15], [0, 1], {
+            top: 60,
+            left: '25%',
+            transform: 'translateX(-50%)',
+            fontFamily: FONTS.english,
+            fontSize: 14,
+            color: COLORS.muted,
+            letterSpacing: '0.4em',
+            textTransform: 'uppercase',
+            opacity: interpolate(frame - 25, [0, 20], [0, 0.5], {
               extrapolateLeft: 'clamp',
               extrapolateRight: 'clamp',
             }),
           }}
         >
-          <div
-            style={{
-              fontFamily: FONTS.english,
-              fontSize: 48,
-              color: COLORS.accent,
-            }}
-          >
-            {'\u2192'}
-          </div>
+          SURFBOARD
+        </div>
+      </Sequence>
+
+      {/* Right label: T-SHIRT */}
+      <Sequence from={35}>
+        <div
+          style={{
+            position: 'absolute',
+            top: 60,
+            left: '75%',
+            transform: 'translateX(-50%)',
+            fontFamily: FONTS.english,
+            fontSize: 14,
+            color: COLORS.muted,
+            letterSpacing: '0.4em',
+            textTransform: 'uppercase',
+            opacity: interpolate(frame - 35, [0, 20], [0, 0.5], {
+              extrapolateLeft: 'clamp',
+              extrapolateRight: 'clamp',
+            }),
+          }}
+        >
+          T-SHIRT
         </div>
       </Sequence>
 
