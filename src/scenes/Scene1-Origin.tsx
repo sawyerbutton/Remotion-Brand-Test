@@ -127,10 +127,9 @@ export const Scene1Origin: React.FC = () => {
         >
           <SignatureReveal
             startFrame={0}
-            drawDuration={90}
+            drawDuration={80}
             color={COLORS.white}
-            strokeWidth={2.5}
-            scale={1.8}
+            fontSize={90}
           />
         </div>
       </Sequence>

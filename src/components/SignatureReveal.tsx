@@ -1,76 +1,81 @@
 import React from 'react';
-import {useCurrentFrame, useVideoConfig, interpolate, Easing} from 'remotion';
-import {evolvePath} from '@remotion/paths';
+import {useCurrentFrame, interpolate, Easing} from 'remotion';
+import {loadFont} from '@remotion/google-fonts/Pacifico';
 import {COLORS} from '../styles/theme';
 
 /**
- * Stüssy-inspired signature reveal using evolvePath
- * A flowing, cursive-style path that draws itself in
+ * Stüssy-style signature reveal animation
+ *
+ * Uses Pacifico (a surf-culture brush script font) rendered as SVG text.
+ * Animation phases:
+ *   1. Stroke drawing — strokeDashoffset animates from full to 0
+ *   2. Fill fade-in — text fill opacity transitions from 0 to 1
+ *   3. Glow bloom — soft glow appears behind the text
  */
 
-// Hand-drawn cursive "Stüssy" inspired path
-// This is a stylized flowing signature, not the actual trademark
-const SIGNATURE_PATH =
-  'M 30,60 C 40,20 60,15 75,30 C 85,40 70,55 55,50 C 45,47 50,35 65,30 ' +
-  'C 80,25 95,35 90,50 C 85,60 70,65 80,45 ' +
-  'L 95,45 C 100,45 105,40 110,45 C 115,50 108,55 115,50 ' +
-  'C 120,45 130,40 140,42 C 148,44 142,52 135,50 ' +
-  'C 130,48 135,42 145,40 ' +
-  'L 155,40 C 158,40 162,38 165,42 C 170,48 160,52 165,46 ' +
-  'L 175,42 C 180,38 190,35 200,38 C 208,40 205,48 195,50 ' +
-  'C 188,51 192,42 205,38 ' +
-  'C 218,34 235,30 248,38 C 260,46 240,58 230,52 ' +
-  'C 224,48 232,40 245,36 ' +
-  'L 260,34 C 275,30 295,28 310,35 ' +
-  'C 320,40 310,52 295,48 C 285,45 295,38 310,35';
+const pacifico = loadFont();
 
-// Additional decorative underline flourish
-const FLOURISH_PATH =
-  'M 50,72 C 80,68 120,75 160,70 C 200,65 240,72 280,68 C 300,66 310,70 320,68';
+// Estimated total stroke length for "Stüssy" at fontSize 90
+// Oversized value is safe — only means the dash starts fully hidden
+const STROKE_LENGTH = 1800;
 
 interface SignatureRevealProps {
+  /** Text to render (default: "Stüssy") */
+  text?: string;
   /** Start frame for the animation */
   startFrame?: number;
-  /** Duration of the drawing animation in frames */
+  /** Duration of stroke-draw phase in frames */
   drawDuration?: number;
-  /** Stroke color */
+  /** Stroke / fill color */
   color?: string;
-  /** Stroke width */
-  strokeWidth?: number;
-  /** Scale factor */
-  scale?: number;
+  /** Font size */
+  fontSize?: number;
 }
 
 export const SignatureReveal: React.FC<SignatureRevealProps> = ({
+  text = 'Stüssy',
   startFrame = 0,
-  drawDuration = 90,
+  drawDuration = 80,
   color = COLORS.white,
-  strokeWidth = 2.5,
-  scale = 1.8,
+  fontSize = 90,
 }) => {
   const frame = useCurrentFrame();
-  const {fps} = useVideoConfig();
-
   const localFrame = frame - startFrame;
   if (localFrame < 0) return null;
 
-  // Main signature progress
-  const signatureProgress = interpolate(
+  // Phase 1: stroke drawing (0 → drawDuration)
+  const strokeProgress = interpolate(
     localFrame,
     [0, drawDuration],
-    [0, 1],
+    [STROKE_LENGTH, 0],
     {
       extrapolateLeft: 'clamp',
       extrapolateRight: 'clamp',
-      easing: Easing.inOut(Easing.quad),
+      easing: Easing.inOut(Easing.cubic),
     },
   );
 
-  // Flourish progress (starts slightly after main signature)
-  const flourishProgress = interpolate(
+  // Phase 2: fill fade-in (starts at 60% of draw, finishes at 110%)
+  const fillOpacity = interpolate(
     localFrame,
     [drawDuration * 0.6, drawDuration * 1.1],
     [0, 1],
+    {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'},
+  );
+
+  // Phase 3: glow bloom
+  const glowOpacity = interpolate(
+    localFrame,
+    [drawDuration * 0.7, drawDuration * 1.05],
+    [0, 0.5],
+    {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'},
+  );
+
+  // Decorative underline progress
+  const underlineWidth = interpolate(
+    localFrame,
+    [drawDuration * 0.5, drawDuration],
+    [0, 100],
     {
       extrapolateLeft: 'clamp',
       extrapolateRight: 'clamp',
@@ -78,59 +83,89 @@ export const SignatureReveal: React.FC<SignatureRevealProps> = ({
     },
   );
 
-  // Glow fade-in on completion
-  const glowOpacity = interpolate(
-    localFrame,
-    [drawDuration * 0.7, drawDuration],
-    [0, 0.6],
-    {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'},
-  );
-
-  const signatureEvolved = evolvePath(signatureProgress, SIGNATURE_PATH);
-  const flourishEvolved = evolvePath(flourishProgress, FLOURISH_PATH);
+  const svgWidth = fontSize * text.length * 0.65;
+  const svgHeight = fontSize * 1.6;
+  const textY = fontSize * 1.1;
 
   return (
-    <svg
-      width={340 * scale}
-      height={90 * scale}
-      viewBox="0 0 340 90"
-      style={{overflow: 'visible'}}
-    >
-      {/* Glow layer */}
-      <path
-        d={SIGNATURE_PATH}
-        fill="none"
-        stroke={color}
-        strokeWidth={strokeWidth * 3}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeDasharray={signatureEvolved.strokeDasharray}
-        strokeDashoffset={signatureEvolved.strokeDashoffset}
-        opacity={glowOpacity}
-        filter="blur(8px)"
-      />
-      {/* Main signature stroke */}
-      <path
-        d={SIGNATURE_PATH}
-        fill="none"
-        stroke={color}
-        strokeWidth={strokeWidth}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeDasharray={signatureEvolved.strokeDasharray}
-        strokeDashoffset={signatureEvolved.strokeDashoffset}
-      />
-      {/* Flourish underline */}
-      <path
-        d={FLOURISH_PATH}
-        fill="none"
-        stroke={COLORS.accent}
-        strokeWidth={strokeWidth * 0.8}
-        strokeLinecap="round"
-        strokeDasharray={flourishEvolved.strokeDasharray}
-        strokeDashoffset={flourishEvolved.strokeDashoffset}
-        opacity={0.7}
-      />
-    </svg>
+    <div style={{position: 'relative', display: 'inline-block'}}>
+      <svg
+        width={svgWidth}
+        height={svgHeight}
+        viewBox={`0 0 ${svgWidth} ${svgHeight}`}
+        style={{overflow: 'visible'}}
+      >
+        <defs>
+          <filter id="sig-glow">
+            <feGaussianBlur stdDeviation="6" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        {/* Glow layer */}
+        <text
+          x={svgWidth / 2}
+          y={textY}
+          textAnchor="middle"
+          fontFamily={pacifico.fontFamily}
+          fontSize={fontSize}
+          fill="none"
+          stroke={color}
+          strokeWidth={4}
+          strokeDasharray={STROKE_LENGTH}
+          strokeDashoffset={strokeProgress}
+          opacity={glowOpacity}
+          filter="url(#sig-glow)"
+        >
+          {text}
+        </text>
+
+        {/* Stroke drawing layer */}
+        <text
+          x={svgWidth / 2}
+          y={textY}
+          textAnchor="middle"
+          fontFamily={pacifico.fontFamily}
+          fontSize={fontSize}
+          fill="none"
+          stroke={color}
+          strokeWidth={1.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeDasharray={STROKE_LENGTH}
+          strokeDashoffset={strokeProgress}
+        >
+          {text}
+        </text>
+
+        {/* Fill layer — fades in after stroke completes */}
+        <text
+          x={svgWidth / 2}
+          y={textY}
+          textAnchor="middle"
+          fontFamily={pacifico.fontFamily}
+          fontSize={fontSize}
+          fill={color}
+          opacity={fillOpacity}
+        >
+          {text}
+        </text>
+
+        {/* Decorative underline */}
+        <line
+          x1={(svgWidth - underlineWidth * (svgWidth * 0.006)) / 2}
+          y1={textY + 15}
+          x2={(svgWidth + underlineWidth * (svgWidth * 0.006)) / 2}
+          y2={textY + 15}
+          stroke={COLORS.accent}
+          strokeWidth={2}
+          strokeLinecap="round"
+          opacity={underlineWidth > 0 ? 0.7 : 0}
+        />
+      </svg>
+    </div>
   );
 };
