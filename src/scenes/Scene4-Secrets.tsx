@@ -14,6 +14,7 @@ import {FilmGrain} from '../components/FilmGrain';
 import {GlitchText} from '../components/GlitchText';
 import {NarrativeText} from '../components/NarrativeText';
 import {FloatingParticles} from '../components/FloatingParticles';
+import {ParticleBurst} from '../components/ParticleBurst';
 
 export const Scene4Secrets: React.FC = () => {
   const frame = useCurrentFrame();
@@ -271,6 +272,17 @@ export const Scene4Secrets: React.FC = () => {
           />
         </div>
       </Sequence>
+
+      {/* Particle burst when Supreme text appears */}
+      <ParticleBurst
+        centerX={1680}
+        centerY={920}
+        count={50}
+        colors={[COLORS.accent, '#FFFFFF', COLORS.secondary]}
+        spread={200}
+        duration={45}
+        startFrame={205}
+      />
 
       {/* Floating particles */}
       <FloatingParticles

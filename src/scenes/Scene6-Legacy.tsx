@@ -12,6 +12,7 @@ import {Trail} from '@remotion/motion-blur';
 import {COLORS, FONTS} from '../styles/theme';
 import {FilmGrain} from '../components/FilmGrain';
 import {AudioWaveform} from '../components/AudioWaveform';
+import {ThreeParticleField} from '../components/ThreeParticleField';
 
 export const Scene6Legacy: React.FC = () => {
   const frame = useCurrentFrame();
@@ -54,10 +55,19 @@ export const Scene6Legacy: React.FC = () => {
     <AbsoluteFill
       style={{backgroundColor: COLORS.black, opacity: fadeIn * fadeOut}}
     >
+      {/* 3D particle field background */}
+      <AbsoluteFill style={{opacity: 0.4}}>
+        <ThreeParticleField
+          color1={COLORS.accent}
+          color2={COLORS.secondary}
+          fadeInFrames={60}
+        />
+      </AbsoluteFill>
+
       {/* Subtle background gradient */}
       <AbsoluteFill
         style={{
-          background: `radial-gradient(ellipse at 50% 40%, rgba(230,57,70,0.05) 0%, transparent 60%)`,
+          background: `radial-gradient(ellipse at 50% 40%, rgba(230,57,70,0.08) 0%, transparent 60%)`,
         }}
       />
 

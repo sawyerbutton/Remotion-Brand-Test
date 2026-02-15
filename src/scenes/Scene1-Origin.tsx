@@ -15,6 +15,7 @@ import {YearStamp} from '../components/YearStamp';
 import {NarrativeText} from '../components/NarrativeText';
 import {SignatureReveal} from '../components/SignatureReveal';
 import {AudioWaveform, BassReactiveGlow} from '../components/AudioWaveform';
+import {ParticleBurst} from '../components/ParticleBurst';
 
 // California surfing — verified working Unsplash URL
 const SURF_IMAGE =
@@ -172,6 +173,17 @@ export const Scene1Origin: React.FC = () => {
           height: 2,
           backgroundColor: COLORS.accent,
         }}
+      />
+
+      {/* Particle burst when signature finishes drawing (frame 50 + 80 drawDuration = 130) */}
+      <ParticleBurst
+        centerX={960}
+        centerY={480}
+        count={60}
+        colors={[COLORS.accent, COLORS.secondary, COLORS.white]}
+        spread={250}
+        duration={50}
+        startFrame={125}
       />
 
       {/* Audio-reactive bass glow */}
